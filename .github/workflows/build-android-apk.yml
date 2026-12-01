@@ -39,10 +39,10 @@ jobs:
           VITE_API_BASE_URL: ${{ inputs.api_base_url }}
         run: npm run build
 
-      - name: Install Capacitor & scaffold Android project
+      - name: Install Capacitor 8 & scaffold Android project
         run: |
-          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "Folio" "com.folio.notes" --web-dir dist
+          npm install --no-save @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.folio.notes", appName: "Folio", webDir: "dist" }, null, 2))'
           npx cap add android
           npx cap sync android
 
