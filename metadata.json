@@ -1,0 +1,6 @@
+{
+  "name": "Folio",
+  "description": "A calm, minimal notes organizer with bi-directional links, daily journals, task aggregation, and AI-powered writing and knowledge tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,122 @@
+name: Build & Deploy Folio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_target:
+        description: "Optional deployment target on manual run"
+        required: false
+        default: "none"
+        type: choice
+        options:
+          - none
+          - cloud-run
+          - render
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    name: Lint, Build & Smoke Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npm run lint
+
+      - name: Build production frontend
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: npm run build
+
+      - name: Smoke test production server
+        run: |
+          NODE_ENV=production PORT=3000 node server.ts &
+          SERVER_PID=$!
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true'; then
+              echo "Health check passed"
+              break
+            fi
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true'
+          curl -fsS -I http://127.0.0.1:3000/ | grep -qi "200 OK"
+          kill $SERVER_PID || true
+
+      - name: Upload frontend bundle artifact (dist/)
+        uses: actions/upload-artifact@v4
+        with:
+          name: folio-web-dist
+          path: dist/
+          retention-days: 14
+
+  docker-check:
+    name: Verify Docker Image Build
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build --build-arg VITE_API_BASE_URL="${{ vars.VITE_API_BASE_URL }}" -t folio-notes:ci .
+
+  deploy-cloud-run:
+    name: Deploy to Google Cloud Run
+    needs: [build-and-verify, docker-check]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_TARGET == 'cloud-run') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy_target == 'cloud-run')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy full-stack service to Cloud Run
+        run: |
+          gcloud run deploy "${{ vars.CLOUD_RUN_SERVICE || 'folio-notes' }}" \
+            --source . \
+            --region "${{ vars.GCP_REGION || 'us-central1' }}" \
+            --allow-unauthenticated \
+            --set-env-vars "NODE_ENV=production,ALLOWED_ORIGINS=${{ vars.ALLOWED_ORIGINS }}" \
+            --set-secrets "GEMINI_API_KEY=${{ vars.GEMINI_SECRET_NAME || 'GEMINI_API_KEY:latest' }}"
+
+  deploy-render:
+    name: Trigger Render Deployment
+    needs: build-and-verify
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_TARGET == 'render') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy_target == 'render')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deploy Hook
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
