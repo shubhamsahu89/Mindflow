@@ -25,6 +25,7 @@ import { GraphView } from './components/GraphView';
 import { CommandPalette } from './components/CommandPalette';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { Analytics } from '@vercel/analytics/react';
 
 const STORAGE_NOTES_KEY = 'folio.notes.v1';
 const STORAGE_FOLDERS_KEY = 'folio.folders.v1';
@@ -699,6 +700,8 @@ export default function App() {
       />
       {/* Offline notice */}
       <OfflineIndicator />
+      {/* Vercel Web Analytics */}
+      <Analytics />
     </div>
   );
 }
