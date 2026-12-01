@@ -4,12 +4,12 @@ services:
     name: folio-notes
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm install --include=dev && npm run build
     startCommand: NODE_ENV=production node server.ts
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: 26.14.0
+        value: "22"
       - key: NODE_ENV
         value: production
       - key: GEMINI_API_KEY
