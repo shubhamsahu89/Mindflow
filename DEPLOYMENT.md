@@ -89,3 +89,23 @@ If you want to bundle Folio's frontend into an Android APK / iOS app (e.g., with
 7. **Wrap `dist/` in Capacitor** (on your computer):
    - Unzip `folio-web-dist` into `dist/`, run `npx cap sync`, and build your Android `.apk` in Android Studio or iOS app in Xcode.
    - *(Note: On Render's Free tier, the server sleeps after 15 minutes of inactivity, so the first AI request after idle may take ~30–50 seconds to wake up.)*
+
+---
+
+## 5. Running Folio as a Mobile App (Two Options)
+
+### Option A: Instant Mobile App via PWA (iPhone & Android — No APK Needed)
+Folio is now a full Progressive Web App with offline note caching, app icons, and an in-app install button:
+1. Open your live Render URL (`https://<your-service>.onrender.com`) on your phone.
+2. **Android (Chrome):** Tap **Install App** in Folio's top bar (or Chrome menu → *Add to Home screen*).
+3. **iPhone / iPad (Safari):** Tap **Install on iOS** in Folio's top bar, or tap Safari's **Share** button → **Add to Home Screen**.
+4. Folio launches full-screen from your Home Screen like a native app and lets you read/edit notes offline.
+
+### Option B: Build an Installable Android `.apk` Directly on GitHub Actions
+You don't need Android Studio installed on your computer:
+1. Push these updated files (including `.github/workflows/build-android-apk.yml`) to GitHub.
+2. Open your GitHub repo → **Actions** tab → click **Build Android APK (Capacitor)** on the left.
+3. Click **Run workflow**, paste your live Render URL (e.g., `https://folio-notes.onrender.com` with no trailing slash), and click **Run workflow**.
+4. Wait ~3–4 minutes for the job to finish, then scroll down to **Artifacts** and download **`Folio-Android-APK`**.
+5. Unzip **`Folio-Android.apk`**, transfer it to your Android phone, and tap it to install!
+

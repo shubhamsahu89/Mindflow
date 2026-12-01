@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Folder, NavSection } from '../types/note';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -325,26 +326,29 @@ export function Sidebar({
       </div>
 
       {/* Bottom utility bar */}
-      <div className="flex items-center justify-between border-t border-zinc-200 px-3 py-2.5 dark:border-zinc-800">
-        <button
-          type="button"
-          onClick={onOpenCommandPalette}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer whitespace-nowrap"
-        >
-          <Command className="h-3.5 w-3.5" />
-          <span>Quick Find</span>
-          <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">⌘K</span>
-        </button>
+      <div className="border-t border-zinc-200 px-3 py-2.5 space-y-2 dark:border-zinc-800">
+        <PWAInstallButton />
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Command className="h-3.5 w-3.5" />
+            <span>Quick Find</span>
+            <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">⌘K</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={onToggleDarkMode}
-          aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={darkMode ? 'Light mode' : 'Dark mode'}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
-        >
-          {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </button>
+          <button
+            type="button"
+            onClick={onToggleDarkMode}
+            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={darkMode ? 'Light mode' : 'Dark mode'}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+          >
+            {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
     </aside>
   );

@@ -23,6 +23,8 @@ import { AiAssistantPanel } from './components/AiAssistantPanel';
 import { TasksView } from './components/TasksView';
 import { GraphView } from './components/GraphView';
 import { CommandPalette } from './components/CommandPalette';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 const STORAGE_NOTES_KEY = 'folio.notes.v1';
 const STORAGE_FOLDERS_KEY = 'folio.folders.v1';
@@ -541,7 +543,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div className="flex h-[100dvh] w-screen overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
       {/* Desktop Left Sidebar */}
       {!focusMode && <div className="hidden lg:flex h-full">{sidebarNode}</div>}
 
@@ -561,23 +563,26 @@ export default function App() {
       {/* Main Content Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Compact mobile top bar when sidebar is hidden on small viewports */}
-        <div className="flex h-11 shrink-0 items-center justify-between border-b border-zinc-200 px-3 lg:hidden dark:border-zinc-800">
+        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 px-3 lg:hidden dark:border-zinc-800">
           <button
             type="button"
             onClick={() => setMobileSidebarOpen(true)}
             aria-label="Open menu"
-            className="flex items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200"
+            className="flex h-9 items-center gap-2 rounded-md px-1.5 text-sm font-medium text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900"
           >
             <Menu className="h-4 w-4" />
             <span className="font-serif text-base">Folio</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setCommandOpen(true)}
-            className="text-xs text-zinc-500 dark:text-zinc-400"
-          >
-            Quick Find
-          </button>
+          <div className="flex items-center gap-2">
+            <PWAInstallButton compact />
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              className="rounded-md px-2 py-1 text-xs text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap"
+            >
+              Quick Find
+            </button>
+          </div>
         </div>
 
         <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -692,6 +697,8 @@ export default function App() {
         onToggleFocusMode={() => setFocusMode((v) => !v)}
         onToggleDarkMode={() => setDarkMode((d) => !d)}
       />
+      {/* Offline notice */}
+      <OfflineIndicator />
     </div>
   );
 }

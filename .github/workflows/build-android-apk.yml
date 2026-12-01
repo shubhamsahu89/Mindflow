@@ -1,0 +1,72 @@
+name: Build Android APK (Capacitor)
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Your live Render backend URL (e.g. https://folio-notes.onrender.com)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    name: Build Installable Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java 21 (required for Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install web dependencies
+        run: npm install --include=dev
+
+      - name: Build production web bundle pointing to live backend
+        env:
+          VITE_API_BASE_URL: ${{ inputs.api_base_url }}
+        run: npm run build
+
+      - name: Install Capacitor & scaffold Android project
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "Folio" "com.folio.notes" --web-dir dist
+          npx cap add android
+          npx cap sync android
+
+      - name: Copy Folio launcher icons to Android resources
+        run: |
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "android/app/src/main/res/mipmap-${density}"
+            cp public/pwa-192x192.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+            cp public/pwa-maskable-512x512.png "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
+            cp public/pwa-maskable-512x512.png "android/app/src/main/res/mipmap-${density}/ic_launcher_foreground.png"
+          done
+
+      - name: Compile Android Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Rename APK for download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Folio-Android.apk
+
+      - name: Upload Folio-Android.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Folio-Android-APK
+          path: Folio-Android.apk
+          retention-days: 30
