@@ -224,19 +224,25 @@ export function MarkdownRenderer({
       blocks.push(
         <ul key={`tasks-${startIdx}`} className="my-3 space-y-2">
           {taskItems.map((item) => (
-            <li key={item.idx} className="flex items-start gap-2.5 leading-relaxed">
+            <li key={item.idx} className="flex items-start gap-1 leading-relaxed">
               <button
                 type="button"
                 onClick={() => onToggleTask?.(item.idx)}
                 disabled={!onToggleTask}
                 aria-label={item.done ? 'Mark task incomplete' : 'Mark task complete'}
-                className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
-                  item.done
-                    ? 'border-blue-600 bg-blue-600 text-white dark:border-blue-500 dark:bg-blue-500'
-                    : 'border-zinc-300 bg-white hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500'
-                } ${onToggleTask ? 'cursor-pointer' : 'cursor-default'}`}
+                className={`-ml-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${
+                  onToggleTask ? 'cursor-pointer' : 'cursor-default'
+                }`}
               >
-                {item.done && <Check className="h-3 w-3 stroke-[2.5]" />}
+                <span
+                  className={`flex h-4.5 w-4.5 sm:h-4 sm:w-4 items-center justify-center rounded border transition-colors ${
+                    item.done
+                      ? 'border-blue-600 bg-blue-600 text-white dark:border-blue-500 dark:bg-blue-500'
+                      : 'border-zinc-300 bg-white hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500'
+                  }`}
+                >
+                  {item.done && <Check className="h-3 w-3 stroke-[2.5]" />}
+                </span>
               </button>
               <span
                 className={`${
@@ -334,5 +340,5 @@ export function MarkdownRenderer({
     );
   }
 
-  return <div>{blocks}</div>;
+  return <div className="min-w-0 break-words">{blocks}</div>;
 }

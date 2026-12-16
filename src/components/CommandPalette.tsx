@@ -180,7 +180,7 @@ export function CommandPalette({
       role="dialog"
       aria-modal="true"
       aria-label="Quick command palette"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/35 px-4 pt-[14vh] backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/35 px-4 pt-[8vh] sm:pt-[14vh] backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -208,9 +208,15 @@ export function CommandPalette({
             }}
             placeholder="Jump to a note, template, or action..."
             autoFocus
-            className="flex-1 bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+            className="flex-1 bg-transparent text-[16px] sm:text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
           />
-          <span className="font-mono text-[11px] text-zinc-400">ESC</span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded px-1.5 py-0.5 font-mono text-[11px] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+          >
+            ESC
+          </button>
         </div>
 
         <div className="max-h-80 overflow-y-auto py-1.5">

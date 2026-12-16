@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   ArrowDownUp,
   ChevronDown,
+  Menu,
   Pin,
   Plus,
   RotateCcw,
@@ -32,6 +33,7 @@ interface NoteListProps {
   onRestoreNote: (id: string) => void;
   onPermanentDelete: (id: string) => void;
   onEmptyTrash: () => void;
+  onOpenMenu?: () => void;
 }
 
 export function NoteList({
@@ -49,6 +51,7 @@ export function NoteList({
   onRestoreNote,
   onPermanentDelete,
   onEmptyTrash,
+  onOpenMenu,
 }: NoteListProps) {
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
@@ -168,9 +171,19 @@ export function NoteList({
       className="flex h-full w-full shrink-0 flex-col border-r border-zinc-200 bg-white sm:w-[296px] dark:border-zinc-800 dark:bg-zinc-950"
     >
       {/* Top heading & actions */}
-      <div className="flex h-13 items-center justify-between gap-2 border-b border-zinc-100 px-4 dark:border-zinc-800/80">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="truncate text-[14.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+      <div className="flex h-13 items-center justify-between gap-2 border-b border-zinc-100 px-3 sm:px-4 dark:border-zinc-800/80">
+        <div className="flex min-w-0 items-center gap-1.5">
+          {onOpenMenu && (
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              aria-label="Open folders and views"
+              className="flex h-10 w-10 -ml-1 shrink-0 items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 lg:hidden cursor-pointer"
+            >
+              <Menu className="h-4.5 w-4.5" />
+            </button>
+          )}
+          <h2 className="truncate text-[15px] sm:text-[14.5px] font-semibold text-zinc-900 dark:text-zinc-100">
             {heading}
           </h2>
           <span className="font-mono text-xs tabular-nums text-zinc-400 dark:text-zinc-500">
@@ -178,7 +191,7 @@ export function NoteList({
           </span>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Sort dropdown */}
           <div ref={sortRef} className="relative">
             <button
@@ -186,12 +199,12 @@ export function NoteList({
               onClick={() => setSortMenuOpen((v) => !v)}
               title="Sort notes"
               aria-label="Sort notes"
-              className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              className="flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
             >
-              <ArrowDownUp className="h-3.5 w-3.5" />
+              <ArrowDownUp className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             </button>
             {sortMenuOpen && (
-              <div className="absolute right-0 top-9 z-30 w-40 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="absolute right-0 top-11 sm:top-9 z-30 w-44 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
                 {(
                   [
                     { key: 'updated', label: 'Last updated' },
@@ -206,7 +219,7 @@ export function NoteList({
                       onSortChange(opt.key);
                       setSortMenuOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                    className={`flex w-full items-center justify-between px-3.5 py-2.5 sm:px-3 sm:py-1.5 text-left text-xs transition-colors cursor-pointer ${
                       sortBy === opt.key
                         ? 'font-medium text-blue-600 dark:text-blue-400'
                         : 'text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800'
@@ -226,7 +239,7 @@ export function NoteList({
                 type="button"
                 onClick={() => onCreateNote()}
                 title="New note"
-                className="flex h-8 items-center gap-1 rounded-l-md bg-zinc-900 px-2.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors cursor-pointer whitespace-nowrap"
+                className="flex h-9 sm:h-8 items-center gap-1 rounded-l-md bg-zinc-900 px-3 sm:px-2.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>New</span>
@@ -236,7 +249,7 @@ export function NoteList({
                 onClick={() => setTemplateMenuOpen((v) => !v)}
                 aria-label="New note from template"
                 title="Create from template"
-                className="flex h-8 items-center justify-center rounded-r-md border-l border-zinc-700 bg-zinc-900 px-1.5 text-white hover:bg-zinc-800 dark:border-zinc-300 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors cursor-pointer"
+                className="flex h-9 sm:h-8 items-center justify-center rounded-r-md border-l border-zinc-700 bg-zinc-900 px-2 sm:px-1.5 text-white hover:bg-zinc-800 dark:border-zinc-300 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors cursor-pointer"
               >
                 <ChevronDown className="h-3.5 w-3.5" />
               </button>
@@ -290,14 +303,14 @@ export function NoteList({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search notes, #tags..."
-            className="w-full rounded-md bg-zinc-100/80 py-1.5 pl-8 pr-7 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:bg-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-700"
+            className="w-full rounded-md bg-zinc-100/80 py-2 sm:py-1.5 pl-8 pr-8 text-[16px] sm:text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:bg-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-zinc-700"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
               aria-label="Clear search"
-              className="absolute right-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+              className="absolute right-2 flex h-7 w-7 items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>

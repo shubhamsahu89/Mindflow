@@ -14,6 +14,7 @@ import {
   Link2,
   Loader2,
   Maximize2,
+  Menu,
   Minimize2,
   MoreHorizontal,
   Pin,
@@ -62,6 +63,7 @@ interface NoteEditorProps {
   onCreateNote: () => void;
   onEnsureFolder: (name: string) => string;
   onMobileBack?: () => void;
+  onOpenMenu?: () => void;
 }
 
 const SLASH_COMMANDS: Array<{
@@ -102,6 +104,7 @@ export function NoteEditor({
   onCreateNote,
   onEnsureFolder,
   onMobileBack,
+  onOpenMenu,
 }: NoteEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const aiMenuRef = useRef<HTMLDivElement>(null);
@@ -195,20 +198,35 @@ export function NoteEditor({
 
   if (!note) {
     return (
-      <main className="flex flex-1 flex-col items-center justify-center bg-white px-8 text-center dark:bg-zinc-950">
-        <p className="font-serif text-2xl font-medium tracking-tight text-zinc-900 dark:text-zinc-100">
-          Select a note or begin a fresh page
-        </p>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-          Capture ideas in plain Markdown, connect thoughts with wiki-links, or ask AI to synthesize across your notebook.
-        </p>
-        <button
-          type="button"
-          onClick={onCreateNote}
-          className="mt-5 rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors cursor-pointer"
-        >
-          New Note
-        </button>
+      <main className="flex flex-1 flex-col bg-white dark:bg-zinc-950">
+        {onOpenMenu && (
+          <header className="flex h-13 shrink-0 items-center justify-between border-b border-zinc-200 px-3 lg:hidden dark:border-zinc-800">
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              aria-label="Open menu"
+              className="flex h-10 items-center gap-2 rounded-md px-1.5 text-sm font-medium text-zinc-800 dark:text-zinc-200"
+            >
+              <Menu className="h-4.5 w-4.5" />
+              <span className="font-serif text-base">Folio</span>
+            </button>
+          </header>
+        )}
+        <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
+          <p className="font-serif text-2xl font-medium tracking-tight text-zinc-900 dark:text-zinc-100">
+            Select a note or begin a fresh page
+          </p>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+            Capture ideas in plain Markdown, connect thoughts with wiki-links, or ask AI to synthesize across your notebook.
+          </p>
+          <button
+            type="button"
+            onClick={onCreateNote}
+            className="mt-5 rounded-md bg-zinc-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors cursor-pointer"
+          >
+            New Note
+          </button>
+        </div>
       </main>
     );
   }
@@ -468,33 +486,66 @@ export function NoteEditor({
   return (
     <main className="flex min-w-0 flex-1 flex-col bg-white dark:bg-zinc-950">
       {/* Contextual Top Bar */}
-      <header className="flex h-13 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 px-4 dark:border-zinc-800">
-        {/* Left: Breadcrumb */}
-        <div className="flex min-w-0 items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+      <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 px-2.5 sm:px-4 dark:border-zinc-800">
+        {/* Left: Mobile Back / Menu + Breadcrumb */}
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2 text-xs text-zinc-500 dark:text-zinc-400">
           {onMobileBack && (
             <button
               type="button"
               onClick={onMobileBack}
               aria-label="Back to notes list"
-              className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 sm:hidden"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 sm:hidden cursor-pointer"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4.5 w-4.5" />
             </button>
           )}
-          <span className="truncate whitespace-nowrap">
+          {onOpenMenu && (
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              aria-label="Open menu"
+              className="hidden sm:flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+          )}
+          <span className="hidden sm:inline truncate whitespace-nowrap">
             {currentFolder?.name ?? 'Personal'}
           </span>
-          <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
+          <span aria-hidden="true" className="hidden sm:inline text-zinc-300 dark:text-zinc-700">
             /
           </span>
-          <span className="truncate font-medium text-zinc-800 dark:text-zinc-200">
+          <span className="truncate text-[13.5px] sm:text-xs font-medium text-zinc-800 dark:text-zinc-200">
             {note.title || 'Untitled Note'}
           </span>
         </div>
 
         {/* Right: Mode switch + AI + Focus + More */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Segmented Write / Split / Preview */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Mobile Write / Read Toggle */}
+          <div className="flex md:hidden items-center rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-900">
+            {(
+              [
+                { id: 'write', label: 'Write' },
+                { id: 'preview', label: 'Read' },
+              ] as const
+            ).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => onChangeEditorMode(m.id)}
+                className={`rounded px-2 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  (editorMode === 'split' ? 'write' : editorMode) === m.id
+                    ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
+                    : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Desktop Write / Split / Read Toggle */}
           <div className="hidden md:flex items-center rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-900">
             {(
               [
@@ -523,21 +574,23 @@ export function NoteEditor({
               type="button"
               onClick={handleAiOrganize}
               disabled={organizeLoading}
-              className="flex h-8 items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900 transition-colors cursor-pointer whitespace-nowrap"
+              title="Auto-organize folder, tags & links"
+              aria-label="Organize note with AI"
+              className="flex h-9 sm:h-8 items-center gap-1.5 rounded-md border border-zinc-200 px-2 sm:px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900 transition-colors cursor-pointer whitespace-nowrap"
             >
               {organizeLoading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <Wand2 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
               )}
-              <span>Organize</span>
+              <span className="hidden sm:inline">Organize</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={onToggleAiPanel}
-            className={`flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            className={`hidden sm:flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
               aiPanelOpen
                 ? 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600'
                 : 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200'
@@ -566,12 +619,12 @@ export function NoteEditor({
               type="button"
               onClick={() => setMoreMenuOpen((v) => !v)}
               aria-label="Note actions"
-              className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              className="flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
             >
-              <MoreHorizontal className="h-4 w-4" />
+              <MoreHorizontal className="h-4.5 w-4.5 sm:h-4 sm:w-4" />
             </button>
             {moreMenuOpen && (
-              <div className="absolute right-0 top-9 z-30 w-48 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="absolute right-0 top-11 sm:top-9 z-30 w-52 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
                 {!note.trashed && (
                   <>
                     <button
@@ -580,7 +633,7 @@ export function NoteEditor({
                         onTogglePin(note.id);
                         setMoreMenuOpen(false);
                       }}
-                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+                      className="flex w-full items-center gap-2.5 px-3.5 py-2.5 sm:px-3 sm:py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
                     >
                       <Pin className="h-3.5 w-3.5" />
                       <span>{note.pinned ? 'Unpin note' : 'Pin note'}</span>
@@ -591,7 +644,7 @@ export function NoteEditor({
                         onDuplicateNote(note.id);
                         setMoreMenuOpen(false);
                       }}
-                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+                      className="flex w-full items-center gap-2.5 px-3.5 py-2.5 sm:px-3 sm:py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
                     >
                       <FilePlus2 className="h-3.5 w-3.5" />
                       <span>Duplicate note</span>
@@ -604,7 +657,7 @@ export function NoteEditor({
                     exportNoteAsMarkdown(note);
                     setMoreMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 sm:px-3 sm:py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Export Markdown (.md)</span>
@@ -617,7 +670,7 @@ export function NoteEditor({
                       onRestoreNote(note.id);
                       setMoreMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-blue-600 hover:bg-zinc-50 dark:text-blue-400 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 sm:px-3 sm:py-2 text-left text-xs text-blue-600 hover:bg-zinc-50 dark:text-blue-400 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Restore note</span>
@@ -629,7 +682,7 @@ export function NoteEditor({
                       onTrashNote(note.id);
                       setMoreMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50/70 dark:text-red-400 dark:hover:bg-red-950/30 cursor-pointer"
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 sm:px-3 sm:py-2 text-left text-xs text-red-600 hover:bg-red-50/70 dark:text-red-400 dark:hover:bg-red-950/30 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Move to Trash</span>
@@ -658,7 +711,7 @@ export function NoteEditor({
       {/* Scrollable Editor Area */}
       <div className="flex-1 overflow-y-auto">
         <div
-          className={`mx-auto w-full px-6 py-8 sm:px-10 ${
+          className={`mx-auto w-full px-4 py-5 sm:px-10 sm:py-8 ${
             editorMode === 'split' ? 'max-w-[1160px]' : 'max-w-[740px]'
           }`}
         >
@@ -669,17 +722,17 @@ export function NoteEditor({
             disabled={note.trashed}
             onChange={(e) => onUpdateNote(note.id, { title: e.target.value })}
             placeholder="Untitled Note"
-            className="w-full bg-transparent font-serif text-[30px] sm:text-[34px] font-medium leading-tight tracking-tight text-zinc-950 placeholder:text-zinc-300 focus:outline-none disabled:opacity-60 dark:text-zinc-50 dark:placeholder:text-zinc-700"
+            className="w-full bg-transparent font-serif text-[26px] sm:text-[34px] font-medium leading-tight tracking-tight text-zinc-950 placeholder:text-zinc-300 focus:outline-none disabled:opacity-60 dark:text-zinc-50 dark:placeholder:text-zinc-700"
           />
 
           {/* Quiet Unboxed Metadata Bar */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-zinc-400 dark:text-zinc-500">
+          <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-zinc-400 dark:text-zinc-500">
             <select
               aria-label="Folder"
               disabled={note.trashed}
               value={note.folderId}
               onChange={(e) => onUpdateNote(note.id, { folderId: e.target.value })}
-              className="bg-transparent text-zinc-600 hover:text-zinc-900 focus:outline-none cursor-pointer dark:text-zinc-300 dark:hover:text-zinc-100"
+              className="bg-transparent py-1 text-zinc-600 hover:text-zinc-900 focus:outline-none cursor-pointer dark:text-zinc-300 dark:hover:text-zinc-100"
             >
               {folders.map((f) => (
                 <option key={f.id} value={f.id} className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
@@ -689,21 +742,21 @@ export function NoteEditor({
             </select>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">
-              Updated {formatRelativeDate(note.updatedAt)}
+              {formatRelativeDate(note.updatedAt)}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{wordStats.words} words</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">{wordStats.readMins} min read</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline font-mono tabular-nums">{wordStats.readMins} min read</span>
 
             {/* Unboxed inline tags */}
             {note.tags.length > 0 && <span aria-hidden="true">·</span>}
             {note.tags.map((tag) => (
-              <span key={tag} className="group inline-flex items-center gap-0.5 text-zinc-500 dark:text-zinc-400">
+              <span key={tag} className="group inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
                 <button
                   type="button"
                   onClick={() => onTagClick(tag)}
-                  className="hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer"
+                  className="py-0.5 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer"
                 >
                   #{tag}
                 </button>
@@ -712,7 +765,7 @@ export function NoteEditor({
                     type="button"
                     onClick={() => handleRemoveTag(tag)}
                     aria-label={`Remove tag ${tag}`}
-                    className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-opacity cursor-pointer"
+                    className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-opacity cursor-pointer"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -738,14 +791,14 @@ export function NoteEditor({
                     }}
                     placeholder="tag name"
                     autoFocus
-                    className="w-24 border-b border-zinc-300 bg-transparent text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none dark:border-zinc-700 dark:text-zinc-200"
+                    className="w-28 border-b border-zinc-300 bg-transparent text-[16px] sm:text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none dark:border-zinc-700 dark:text-zinc-200"
                   />
                 </form>
               ) : (
                 <button
                   type="button"
                   onClick={() => setAddingTag(true)}
-                  className="inline-flex items-center gap-0.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-0.5 py-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
                 >
                   <Plus className="h-3 w-3" />
                   <span>tag</span>
@@ -755,61 +808,61 @@ export function NoteEditor({
 
           {/* Subtle Formatting & AI Writing Strip */}
           {!note.trashed && editorMode !== 'preview' && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-y border-zinc-100 py-2 dark:border-zinc-800/80">
-              <div className="flex items-center gap-0.5">
+            <div className="mt-4 sm:mt-5 flex items-center justify-between gap-2 border-y border-zinc-100 py-1.5 dark:border-zinc-800/80">
+              <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto no-scrollbar">
                 <button
                   type="button"
                   onClick={() => insertFormatting('## ', '', 'Heading')}
                   title="Heading"
                   aria-label="Insert heading"
-                  className="flex h-7 w-7 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                 >
-                  <Heading2 className="h-3.5 w-3.5" />
+                  <Heading2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => insertFormatting('**', '**', 'bold')}
                   title="Bold"
                   aria-label="Bold"
-                  className="flex h-7 w-7 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                 >
-                  <Bold className="h-3.5 w-3.5" />
+                  <Bold className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => insertFormatting('*', '*', 'italic')}
                   title="Italic"
                   aria-label="Italic"
-                  className="flex h-7 w-7 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                 >
-                  <Italic className="h-3.5 w-3.5" />
+                  <Italic className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => insertFormatting('- [ ] ', '', 'Task item')}
                   title="Checklist"
                   aria-label="Insert checklist item"
-                  className="flex h-7 w-7 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                 >
-                  <CheckSquare className="h-3.5 w-3.5" />
+                  <CheckSquare className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => insertFormatting('> ', '', 'Quote')}
                   title="Blockquote"
                   aria-label="Insert quote"
-                  className="flex h-7 w-7 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                 >
-                  <Quote className="h-3.5 w-3.5" />
+                  <Quote className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => insertFormatting('`', '`', 'code')}
                   title="Inline code"
                   aria-label="Inline code"
-                  className="flex h-7 w-7 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                 >
-                  <Code className="h-3.5 w-3.5" />
+                  <Code className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
                 <button
                   type="button"
@@ -819,30 +872,30 @@ export function NoteEditor({
                   }}
                   title="Link another note"
                   aria-label="Insert wiki link"
-                  className="flex h-7 w-7 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                 >
-                  <Link2 className="h-3.5 w-3.5" />
+                  <Link2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 </button>
               </div>
 
               {/* AI Write Actions Dropdown */}
-              <div ref={aiMenuRef} className="relative">
+              <div ref={aiMenuRef} className="relative shrink-0">
                 <button
                   type="button"
                   disabled={aiLoading}
                   onClick={() => setAiMenuOpen((v) => !v)}
-                  className="flex h-7 items-center gap-1.5 rounded px-2 text-xs font-medium text-blue-600 hover:bg-blue-50 disabled:opacity-50 dark:text-blue-400 dark:hover:bg-blue-950/50 transition-colors cursor-pointer whitespace-nowrap"
+                  className="flex h-9 sm:h-7 items-center gap-1.5 rounded px-2.5 sm:px-2 text-xs font-medium text-blue-600 hover:bg-blue-50 disabled:opacity-50 dark:text-blue-400 dark:hover:bg-blue-950/50 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {aiLoading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
                     <Wand2 className="h-3.5 w-3.5" />
                   )}
-                  <span>{aiLoading ? `Generating ${aiActionLabel.toLowerCase()}…` : 'AI Edit'}</span>
+                  <span>{aiLoading ? `Generating…` : 'AI Edit'}</span>
                 </button>
 
                 {aiMenuOpen && (
-                  <div className="absolute right-0 top-8 z-30 w-56 rounded-lg border border-zinc-200 bg-white py-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="absolute right-0 top-10 sm:top-8 z-30 w-56 rounded-lg border border-zinc-200 bg-white py-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
                     <div className="px-3 py-1 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                       Applies to selection or full note
                     </div>
@@ -860,7 +913,7 @@ export function NoteEditor({
                         key={item.action}
                         type="button"
                         onClick={() => void handleAiTransform(item.action)}
-                        className="flex w-full items-center px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+                        className="flex w-full items-center px-3.5 py-2.5 sm:px-3 sm:py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
                       >
                         {item.label}
                       </button>
@@ -872,7 +925,7 @@ export function NoteEditor({
                         setAiMenuOpen(false);
                         setCustomPromptOpen(true);
                       }}
-                      className="flex w-full items-center px-3 py-1.5 text-left text-xs font-medium text-blue-600 hover:bg-zinc-50 dark:text-blue-400 dark:hover:bg-zinc-800 cursor-pointer"
+                      className="flex w-full items-center px-3.5 py-2.5 sm:px-3 sm:py-1.5 text-left text-xs font-medium text-blue-600 hover:bg-zinc-50 dark:text-blue-400 dark:hover:bg-zinc-800 cursor-pointer"
                     >
                       Custom instruction…
                     </button>
@@ -899,11 +952,11 @@ export function NoteEditor({
                 onChange={(e) => setCustomPrompt(e.target.value)}
                 placeholder="Tell AI how to edit or expand this note..."
                 autoFocus
-                className="flex-1 bg-transparent px-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+                className="flex-1 bg-transparent px-2 text-[16px] sm:text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
               />
               <button
                 type="submit"
-                className="rounded-md bg-zinc-900 px-3 py-1 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 cursor-pointer"
+                className="rounded-md bg-zinc-900 px-3 py-1.5 sm:py-1 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 cursor-pointer"
               >
                 Run
               </button>
@@ -911,7 +964,7 @@ export function NoteEditor({
                 type="button"
                 onClick={() => setCustomPromptOpen(false)}
                 aria-label="Cancel custom prompt"
-                className="flex h-6 w-6 items-center justify-center rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                className="flex h-8 w-8 sm:h-6 sm:w-6 items-center justify-center rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -959,14 +1012,14 @@ export function NoteEditor({
                 <button
                   type="button"
                   onClick={() => applyAiPreview('append')}
-                  className="rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+                  className="rounded-md bg-zinc-900 px-3 py-2 sm:py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
                 >
                   Insert Below
                 </button>
                 <button
                   type="button"
                   onClick={() => applyAiPreview('replace')}
-                  className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-white dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+                  className="rounded-md border border-zinc-300 px-3 py-2 sm:py-1.5 text-xs font-medium text-zinc-700 hover:bg-white dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   {aiPreview.hadSelection ? 'Replace Selection' : 'Replace Note'}
                 </button>
@@ -975,7 +1028,7 @@ export function NoteEditor({
                   onClick={() => {
                     void navigator.clipboard.writeText(aiPreview.text);
                   }}
-                  className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+                  className="flex items-center gap-1 rounded-md px-2.5 py-2 sm:py-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
                 >
                   <Copy className="h-3 w-3" />
                   Copy
@@ -1029,11 +1082,11 @@ export function NoteEditor({
                 )}
               </div>
 
-              <div className="mt-3.5 flex items-center gap-2">
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={applyOrganizeAll}
-                  className="flex items-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-md bg-zinc-900 px-3 py-2 sm:py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 cursor-pointer"
                 >
                   <Check className="h-3.5 w-3.5" />
                   Apply Folder, Tags & Links
@@ -1041,7 +1094,7 @@ export function NoteEditor({
                 <button
                   type="button"
                   onClick={() => setOrganizeResult(null)}
-                  className="px-2.5 py-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer"
+                  className="px-2.5 py-2 sm:py-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -1051,7 +1104,7 @@ export function NoteEditor({
 
           {/* Main Writing / Split / Preview Canvas */}
           <div
-            className={`mt-5 ${
+            className={`mt-4 sm:mt-5 ${
               editorMode === 'split'
                 ? 'grid grid-cols-1 gap-8 md:grid-cols-2'
                 : 'block'
@@ -1059,25 +1112,9 @@ export function NoteEditor({
           >
             {editorMode !== 'preview' && (
               <div className="relative">
-                <textarea
-                  ref={textareaRef}
-                  value={note.content}
-                  disabled={note.trashed}
-                  onChange={handleTextareaChange}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') {
-                      setSlashQuery(null);
-                      setWikiQuery(null);
-                    }
-                  }}
-                  placeholder="Write your thoughts... Type / for commands or [[ to link another note."
-                  rows={18}
-                  className="min-h-[52vh] w-full resize-none bg-transparent text-[15.5px] leading-[1.75] text-zinc-800 placeholder:text-zinc-400 focus:outline-none disabled:opacity-60 dark:text-zinc-200 dark:placeholder:text-zinc-600"
-                />
-
-                {/* Slash Command Popover */}
+                {/* Slash Command Popover (placed above editor so mobile keyboard never covers it) */}
                 {slashQuery !== null && filteredSlashCommands.length > 0 && (
-                  <div className="mt-1 w-64 rounded-lg border border-zinc-200 bg-white py-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="mb-3 w-full sm:w-64 rounded-lg border border-zinc-200 bg-white py-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
                     <div className="px-3 py-1 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                       Insert block or run AI
                     </div>
@@ -1089,7 +1126,7 @@ export function NoteEditor({
                           e.preventDefault();
                           applySlashCommand(cmd);
                         }}
-                        className="flex w-full items-center justify-between px-3 py-1.5 text-left text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+                        className="flex w-full items-center justify-between px-3 py-2 sm:py-1.5 text-left text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
                       >
                         <span className="font-medium text-zinc-800 dark:text-zinc-100">
                           {cmd.label}
@@ -1104,7 +1141,7 @@ export function NoteEditor({
 
                 {/* Wiki-Link Autocomplete Popover */}
                 {wikiQuery !== null && (
-                  <div className="mt-1 w-64 rounded-lg border border-zinc-200 bg-white py-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="mb-3 w-full sm:w-64 rounded-lg border border-zinc-200 bg-white py-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
                     <div className="px-3 py-1 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                       Link to note
                     </div>
@@ -1117,7 +1154,7 @@ export function NoteEditor({
                             e.preventDefault();
                             applyWikiLink(cand.title);
                           }}
-                          className="flex w-full items-center justify-between px-3 py-1.5 text-left text-xs text-zinc-800 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+                          className="flex w-full items-center justify-between px-3 py-2 sm:py-1.5 text-left text-xs text-zinc-800 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
                         >
                           <span className="truncate">{cand.title}</span>
                         </button>
@@ -1131,6 +1168,22 @@ export function NoteEditor({
                     )}
                   </div>
                 )}
+
+                <textarea
+                  ref={textareaRef}
+                  value={note.content}
+                  disabled={note.trashed}
+                  onChange={handleTextareaChange}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      setSlashQuery(null);
+                      setWikiQuery(null);
+                    }
+                  }}
+                  placeholder="Write your thoughts... Type / for commands or [[ to link another note."
+                  rows={16}
+                  className="min-h-[45vh] sm:min-h-[52vh] w-full resize-none bg-transparent text-[16px] sm:text-[15.5px] leading-[1.72] text-zinc-800 placeholder:text-zinc-400 focus:outline-none disabled:opacity-60 dark:text-zinc-200 dark:placeholder:text-zinc-600"
+                />
               </div>
             )}
 

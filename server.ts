@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import type { Request, Response } from 'express';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
@@ -416,11 +417,24 @@ Instructions:
     }
   });
 
+  const PORT = Number(process.env.PORT) || 3000;
+  const httpServer = http.createServer(app);
+
   // Vite middleware in development, static dist in production
   if (process.env.NODE_ENV !== 'production') {
+    const enableHmr =
+      process.env.ENABLE_HMR === 'true' && process.env.DISABLE_HMR !== 'true';
+    if (!enableHmr) {
+      process.env.DISABLE_HMR = 'true';
+    }
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ws: { server: httpServer },
+        hmr: enableHmr,
+        watch: enableHmr ? {} : null,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -432,8 +446,7 @@ Instructions:
     });
   }
 
-  const PORT = Number(process.env.PORT) || 3000;
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Folio server listening on http://0.0.0.0:${PORT}`);
   });
 }

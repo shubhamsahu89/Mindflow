@@ -121,11 +121,11 @@ export function AiAssistantPanel({
   return (
     <aside
       aria-label="Ask AI panel"
-      className="fixed inset-0 z-40 flex h-full w-full shrink-0 flex-col border-l border-zinc-200 bg-zinc-50 sm:static sm:z-auto sm:w-[356px] sm:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950 sm:dark:bg-zinc-900/50"
+      className="fixed inset-0 z-50 flex h-full w-full shrink-0 flex-col border-l border-zinc-200 bg-zinc-50 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:static sm:z-auto sm:w-[356px] sm:bg-zinc-50/70 sm:pt-0 sm:pb-0 dark:border-zinc-800 dark:bg-zinc-950 sm:dark:bg-zinc-900/50"
     >
       {/* Header */}
       <div className="flex h-13 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800">
-        <span className="text-[13.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+        <span className="text-[14px] sm:text-[13.5px] font-semibold text-zinc-900 dark:text-zinc-100">
           Ask Your Notes
         </span>
         <div className="flex items-center gap-1">
@@ -135,18 +135,18 @@ export function AiAssistantPanel({
               onClick={() => setMessages([])}
               title="Clear conversation"
               aria-label="Clear conversation"
-              className="flex h-7 w-7 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+              className="flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             </button>
           )}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Ask AI panel"
-            className="flex h-7 w-7 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+            className="flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4.5 w-4.5 sm:h-4 sm:w-4" />
           </button>
         </div>
       </div>
@@ -349,15 +349,15 @@ export function AiAssistantPanel({
             }}
             rows={1}
             placeholder="Ask anything about your notes..."
-            className="max-h-28 flex-1 resize-none bg-transparent text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"
+            className="max-h-28 flex-1 resize-none bg-transparent py-1 text-[16px] sm:text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"
           />
           <button
             type="submit"
             disabled={!input.trim() || loading}
             aria-label="Send question"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white hover:bg-zinc-800 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors cursor-pointer"
+            className="flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white hover:bg-zinc-800 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors cursor-pointer"
           >
-            <ArrowUp className="h-3.5 w-3.5" />
+            <ArrowUp className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </button>
         </div>
       </form>

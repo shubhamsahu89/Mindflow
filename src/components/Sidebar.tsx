@@ -74,14 +74,14 @@ export function Sidebar({
   };
 
   const navItemClass = (isActive: boolean) =>
-    `group flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors cursor-pointer ${
+    `group flex w-full min-h-[40px] lg:min-h-0 items-center justify-between rounded-md px-2.5 py-2 lg:py-1.5 text-[14px] lg:text-[13.5px] transition-colors cursor-pointer ${
       isActive
         ? 'bg-zinc-200/75 font-medium text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50'
         : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100'
     }`;
 
   return (
-    <aside className="flex h-full w-[244px] shrink-0 flex-col border-r border-zinc-200 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/50">
+    <aside className="flex h-full w-[264px] sm:w-[244px] shrink-0 flex-col border-r border-zinc-200 bg-zinc-50/95 lg:bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-950 lg:dark:bg-zinc-900/50">
       {/* Brand header — single wordmark, zero clutter */}
       <div className="flex h-13 items-center justify-between px-4">
         <span className="font-serif text-[19px] font-medium tracking-tight text-zinc-950 dark:text-zinc-50 select-none">
@@ -92,7 +92,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -196,7 +196,7 @@ export function Sidebar({
               type="button"
               onClick={() => setAddingFolder((prev) => !prev)}
               aria-label="New folder"
-              className="flex h-6 w-6 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+              className="flex h-8 w-8 lg:h-6 lg:w-6 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -216,7 +216,7 @@ export function Sidebar({
                 }}
                 placeholder="Folder name..."
                 autoFocus
-                className="w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                className="w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-[16px] sm:text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
               />
             </form>
           )}
@@ -241,7 +241,7 @@ export function Sidebar({
                     </span>
                     <span
                       className={`font-mono text-xs tabular-nums text-zinc-400 dark:text-zinc-500 ${
-                        canDelete ? 'group-hover:opacity-0' : ''
+                        canDelete ? 'lg:group-hover:opacity-0 pr-6 lg:pr-0' : ''
                       }`}
                     >
                       {folderCounts[folder.id] ?? 0}
@@ -256,9 +256,9 @@ export function Sidebar({
                       }}
                       title={`Delete ${folder.name} folder`}
                       aria-label={`Delete ${folder.name} folder`}
-                      className="absolute right-1.5 hidden h-6 w-6 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 group-hover:flex dark:hover:bg-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                      className="absolute right-1.5 flex lg:hidden lg:group-hover:flex h-7 w-7 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800 dark:hover:bg-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
                     >
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
